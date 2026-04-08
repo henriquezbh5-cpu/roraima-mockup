@@ -1,0 +1,3286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RORAIMA — Motor de Costeo | Power Apps</title>
+<link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+/* =============================================
+   RORAIMA COSTING ENGINE — POWER APPS MOCKUP
+   Complete interactive prototype — UNIFIED
+   ============================================= */
+
+:root {
+    /* Power Apps / Fluent UI inspired */
+    --pp-purple: #742774;
+    --pp-purple-dark: #5c2d5c;
+    --pp-header: #1a1a2e;
+    --primary: #0F4C81;
+    --primary-light: #1A6BB5;
+    --primary-dark: #0A3558;
+    --accent: #00B4D8;
+    --accent-dark: #0097b2;
+    --success: #107C10;
+    --success-light: #DFF6DD;
+    --warning: #FFB900;
+    --warning-light: #FFF4CE;
+    --danger: #D13438;
+    --danger-light: #FDE7E9;
+    --info: #0078D4;
+    --info-light: #DEECF9;
+
+    /* Neutrals */
+    --bg: #f3f2f1;
+    --surface: #ffffff;
+    --surface-alt: #faf9f8;
+    --border: #edebe9;
+    --border-dark: #c8c6c4;
+    --text-primary: #201f1e;
+    --text-secondary: #605e5c;
+    --text-tertiary: #a19f9d;
+    --text-on-dark: #ffffff;
+
+    /* Shadows */
+    --shadow-sm: 0 1.6px 3.6px rgba(0,0,0,0.13), 0 0.3px 0.9px rgba(0,0,0,0.11);
+    --shadow-md: 0 3.2px 7.2px rgba(0,0,0,0.13), 0 0.6px 1.8px rgba(0,0,0,0.11);
+    --shadow-lg: 0 6.4px 14.4px rgba(0,0,0,0.13), 0 1.2px 3.6px rgba(0,0,0,0.11);
+    --shadow-xl: 0 25.6px 57.6px rgba(0,0,0,0.22), 0 4.8px 14.4px rgba(0,0,0,0.18);
+
+    /* Layout */
+    --sidebar-w: 260px;
+    --header-h: 48px;
+    --subheader-h: 52px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #1a1a2e;
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* ===== POWER PLATFORM HEADER BAR ===== */
+.pp-header {
+    height: var(--header-h);
+    background: var(--pp-header);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    z-index: 1000;
+    position: relative;
+}
+
+.pp-header .waffle {
+    width: 32px; height: 32px;
+    display: grid;
+    grid-template-columns: repeat(3, 6px);
+    gap: 3px;
+    align-content: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.pp-header .waffle:hover { background: rgba(255,255,255,0.1); }
+.pp-header .waffle span {
+    width: 6px; height: 6px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 1px;
+}
+
+.pp-header .pp-logo {
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pp-header .pp-logo i { color: var(--pp-purple); font-size: 16px; background: white; padding: 2px 4px; border-radius: 3px; }
+.pp-header .pp-logo .app-name { color: rgba(255,255,255,0.7); font-weight: 400; margin-left: 4px; }
+
+.pp-header .pp-env {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.pp-header .env-badge {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+}
+
+.pp-header .pp-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+    cursor: pointer;
+}
+
+/* ===== APP CONTAINER ===== */
+.app-container {
+    display: flex;
+    height: calc(100vh - var(--header-h));
+    overflow: hidden;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+    width: var(--sidebar-w);
+    background: linear-gradient(180deg, #0A2E4E 0%, #0F4C81 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 2px 0 8px rgba(0,0,0,0.2);
+}
+
+.sidebar-brand {
+    padding: 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.sidebar-brand .brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: 1px;
+}
+
+.sidebar-brand .brand-name span { color: var(--accent); font-weight: 300; }
+.sidebar-brand .brand-sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.45);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+.sidebar-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 0;
+}
+
+.nav-section {
+    padding: 0 12px;
+    margin-bottom: 8px;
+}
+
+.nav-section-title {
+    font-size: 9px;
+    color: rgba(255,255,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    padding: 16px 12px 8px;
+    font-weight: 600;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: rgba(255,255,255,0.65);
+    font-size: 13px;
+    font-weight: 400;
+    position: relative;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.9); }
+.nav-item.active {
+    background: rgba(0, 180, 216, 0.15);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 20px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+}
+
+.nav-item i { width: 20px; text-align: center; font-size: 14px; }
+.nav-item .badge-count {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sidebar-footer .user-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--primary-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+}
+
+.sidebar-footer .user-info .name { font-size: 12px; color: white; font-weight: 600; }
+.sidebar-footer .user-info .role { font-size: 10px; color: rgba(255,255,255,0.45); }
+
+/* ===== MAIN AREA ===== */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+/* ===== SCREEN CONTAINER ===== */
+.screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.screen.active { display: flex; }
+
+/* ===== SCREEN HEADER ===== */
+.screen-header {
+    background: var(--surface);
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+}
+
+.screen-header .sh-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; color: white;
+}
+
+.screen-header .sh-title { font-size: 20px; font-weight: 700; color: var(--text-primary); }
+.screen-header .sh-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.screen-header .sh-actions { margin-left: auto; display: flex; gap: 10px; }
+
+/* ===== BUTTONS ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-accent { background: var(--accent); color: white; }
+.btn-accent:hover { background: var(--accent-dark); }
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { background: #0b5e0b; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { background: #a12729; }
+.btn-outline {
+    background: transparent;
+    border: 1px solid var(--border-dark);
+    color: var(--text-primary);
+}
+.btn-outline:hover { background: var(--surface-alt); }
+.btn-ghost { background: transparent; color: var(--primary); }
+.btn-ghost:hover { background: var(--info-light); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-lg { padding: 12px 28px; font-size: 14px; }
+
+/* ===== SCREEN BODY ===== */
+.screen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 32px;
+}
+
+/* ===== CARDS ===== */
+.card {
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-header .ch-title { font-size: 14px; font-weight: 700; }
+.card-header .ch-badge { margin-left: auto; }
+.card-body { padding: 20px; }
+
+/* ===== STATS GRID ===== */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.stat-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.stat-card .stat-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.stat-card .stat-value { font-size: 26px; font-weight: 800; color: var(--text-primary); line-height: 1; }
+.stat-card .stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+.stat-card .stat-change { font-size: 10px; margin-top: 4px; font-weight: 600; }
+.stat-card .stat-change.up { color: var(--success); }
+.stat-card .stat-change.down { color: var(--danger); }
+
+/* ===== DATA TABLE ===== */
+.data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12px;
+}
+
+.data-table th {
+    background: var(--surface-alt);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.data-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.data-table tr:hover td { background: #f5f8ff; }
+
+.data-table .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.status-completed { background: var(--success-light); color: var(--success); }
+.status-open { background: var(--info-light); color: var(--info); }
+.status-draft { background: var(--warning-light); color: #8a6914; }
+.status-pending { background: #f3e8ff; color: #7c3aed; }
+.status-rejected { background: var(--danger-light); color: var(--danger); }
+.status-active { background: var(--success-light); color: var(--success); }
+.status-expired { background: var(--danger-light); color: var(--danger); }
+
+/* ===== FORM ELEMENTS ===== */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 24px;
+}
+
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group.full { grid-column: 1 / -1; }
+
+.form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.form-label .required { color: var(--danger); margin-left: 2px; }
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--border-dark);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--surface);
+    transition: border-color 0.15s;
+    outline: none;
+}
+
+.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.form-control:disabled { background: var(--surface-alt); color: var(--text-tertiary); }
+.form-control::placeholder { color: var(--text-tertiary); }
+
+select.form-control { cursor: pointer; }
+textarea.form-control { resize: vertical; min-height: 80px; }
+
+.form-hint { font-size: 10px; color: var(--text-tertiary); }
+
+/* ===== TABS ===== */
+.tabs {
+    display: flex;
+    border-bottom: 2px solid var(--border);
+    gap: 0;
+    margin-bottom: 20px;
+    background: var(--surface);
+    padding: 0 20px;
+}
+
+.tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    position: relative;
+    transition: color 0.15s;
+    border: none;
+    background: none;
+    font-family: inherit;
+}
+
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--primary); font-weight: 600; }
+.tab.active::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 2px;
+    background: var(--primary);
+}
+
+/* ===== WIZARD ===== */
+.wizard-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 20px 32px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.wizard-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    position: relative;
+}
+
+.wizard-step:not(:last-child)::after {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: var(--border);
+    margin: 0 12px;
+}
+
+.wizard-step.completed:not(:last-child)::after { background: var(--success); }
+
+.wizard-step .ws-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+    border: 2px solid var(--border-dark);
+    color: var(--text-tertiary);
+    background: var(--surface);
+}
+
+.wizard-step.active .ws-num { border-color: var(--primary); background: var(--primary); color: white; }
+.wizard-step.completed .ws-num { border-color: var(--success); background: var(--success); color: white; }
+
+.wizard-step .ws-label { font-size: 11px; color: var(--text-tertiary); font-weight: 500; white-space: nowrap; }
+.wizard-step.active .ws-label { color: var(--primary); font-weight: 700; }
+.wizard-step.completed .ws-label { color: var(--success); font-weight: 600; }
+
+.wizard-panel { display: none; }
+.wizard-panel.active { display: block; }
+
+.wizard-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 32px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+/* ===== FILTERS BAR ===== */
+.filters-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border-dark);
+    border-radius: 4px;
+    padding: 0 12px;
+    gap: 8px;
+    flex: 1;
+    max-width: 360px;
+}
+
+.search-box i { color: var(--text-tertiary); font-size: 14px; }
+.search-box input {
+    border: none;
+    outline: none;
+    padding: 8px 0;
+    font-size: 13px;
+    font-family: inherit;
+    width: 100%;
+    background: transparent;
+}
+
+/* ===== DETAIL PANEL ===== */
+.detail-split {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.detail-split-wide { grid-template-columns: 2fr 1fr; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+/* ===== COST BREAKDOWN ===== */
+.cost-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.cost-phase {
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 16px;
+    text-align: center;
+}
+
+.cost-phase .phase-name {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.cost-phase .phase-value { font-size: 22px; font-weight: 800; }
+.cost-phase .phase-pct { font-size: 10px; color: var(--text-tertiary); margin-top: 4px; }
+
+/* ===== INLINE GRID FOR ITEMS ===== */
+.items-grid {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.items-grid .ig-header {
+    display: grid;
+    grid-template-columns: 50px 60px 1fr 1fr 120px 80px 80px 50px;
+    gap: 0;
+    background: var(--primary);
+    padding: 8px 0;
+}
+
+.items-grid .ig-header span {
+    padding: 4px 12px;
+    font-size: 10px;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.items-grid .ig-row {
+    display: grid;
+    grid-template-columns: 50px 60px 1fr 1fr 120px 80px 80px 50px;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    transition: background 0.1s;
+}
+
+.items-grid .ig-row:hover { background: #f5f8ff; }
+.items-grid .ig-row:last-child { border-bottom: none; }
+
+.items-grid .ig-row span,
+.items-grid .ig-row input,
+.items-grid .ig-row select {
+    padding: 8px 12px;
+    font-size: 12px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+}
+
+.items-grid .ig-row input:focus,
+.items-grid .ig-row select:focus {
+    background: #edf2f7;
+}
+
+.items-grid .ig-row .row-num {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-weight: 700;
+    font-size: 11px;
+}
+
+.items-grid .ig-row .row-actions {
+    display: flex;
+    gap: 4px;
+    padding: 8px 8px;
+}
+
+.items-grid .ig-row .row-actions button {
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== QUOTATION VIEW ===== */
+.quote-header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+    padding: 30px;
+    border-radius: 10px 10px 0 0;
+}
+
+.quote-header .qh-title { font-size: 20px; font-weight: 800; }
+.quote-header .qh-id { font-size: 12px; opacity: 0.7; margin-top: 4px; }
+.quote-header .qh-meta {
+    display: flex;
+    gap: 30px;
+    margin-top: 16px;
+}
+
+.quote-header .qh-meta-item .label { font-size: 9px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; }
+.quote-header .qh-meta-item .value { font-size: 13px; font-weight: 600; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+    background: var(--surface);
+    border-radius: 12px;
+    box-shadow: var(--shadow-xl);
+    width: 90%;
+    max-width: 560px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h3 { font-size: 16px; font-weight: 700; }
+.modal-header .close-btn {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--text-secondary);
+    background: transparent;
+}
+
+.modal-header .close-btn:hover { background: var(--bg); }
+.modal-body { padding: 24px; }
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+/* ===== TOAST ===== */
+.toast {
+    position: fixed;
+    top: 60px;
+    right: 20px;
+    padding: 14px 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    z-index: 3000;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100px); opacity: 0; } }
+
+.toast.show { display: flex; }
+.toast-success { background: #ecfdf5; color: var(--success); border: 1px solid #a7f3d0; }
+.toast-info { background: #eff6ff; color: var(--info); border: 1px solid #93c5fd; }
+.toast-warning { background: var(--warning-light); color: #92400e; border: 1px solid #fcd34d; }
+
+/* ===== CHART PLACEHOLDER ===== */
+.chart-area {
+    height: 200px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 12px;
+    gap: 4px;
+}
+
+.chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 160px;
+    padding: 0 20px;
+}
+
+.chart-bar {
+    flex: 1;
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    transition: height 0.5s ease;
+    min-width: 20px;
+}
+
+.chart-bar .bar-label {
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 9px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+}
+
+.chart-bar .bar-value {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+/* ===== DONUT CHART ===== */
+.donut-container {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px;
+}
+
+.donut-chart {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.donut-center {
+    position: absolute;
+    inset: 25px;
+    background: var(--surface);
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.donut-center .dc-value { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+.donut-center .dc-label { font-size: 8px; color: var(--text-tertiary); text-transform: uppercase; }
+
+.donut-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.donut-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.donut-legend-item .dl-color {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+}
+
+/* ===== COST DETAIL INLINE TABLE ===== */
+.cost-detail-grid {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 12px;
+}
+
+.cost-detail-grid .cdg-header {
+    display: grid;
+    grid-template-columns: 40px 1.2fr 1fr 0.8fr 0.8fr 0.8fr 0.6fr 0.7fr 80px 50px;
+    background: var(--primary);
+    padding: 6px 0;
+}
+
+.cost-detail-grid .cdg-header span {
+    padding: 4px 10px;
+    font-size: 9px;
+    font-weight: 600;
+    color: white;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.cost-detail-grid .cdg-row {
+    display: grid;
+    grid-template-columns: 40px 1.2fr 1fr 0.8fr 0.8fr 0.8fr 0.6fr 0.7fr 80px 50px;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+}
+
+.cost-detail-grid .cdg-row:last-child { border-bottom: none; }
+.cost-detail-grid .cdg-row:hover { background: #f5f8ff; }
+
+.cost-detail-grid .cdg-row span,
+.cost-detail-grid .cdg-row select,
+.cost-detail-grid .cdg-row input {
+    padding: 7px 10px;
+    font-size: 11px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    color: var(--text-primary);
+}
+
+.cost-detail-grid .cdg-row input:focus,
+.cost-detail-grid .cdg-row select:focus { background: #edf2f7; }
+
+.cost-detail-grid .cdg-row .row-num {
+    text-align: center;
+    color: var(--text-tertiary);
+    font-weight: 700;
+}
+
+/* ===== TOTAL BAR ===== */
+.total-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 32px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #f8fafc, #edf2f7);
+    border-radius: 8px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+}
+
+.total-bar .tb-item .tb-label {
+    font-size: 9px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-tertiary); font-weight: 600;
+}
+.total-bar .tb-item .tb-value { font-size: 20px; font-weight: 800; color: var(--primary); }
+.total-bar .tb-item .tb-value.accent { color: var(--accent); }
+.total-bar .tb-item .tb-value.success { color: var(--success); }
+
+/* ===== RESPONSIVE SCROLLABLE TABLE ===== */
+.table-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* ===== POLICY CARDS ===== */
+.policy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.policy-card {
+    background: var(--surface);
+    border-radius: 10px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    padding: 20px 24px;
+}
+
+.policy-card .pc-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.policy-card .pc-header .pc-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+}
+
+.policy-card .pc-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.policy-card .pc-value { font-size: 22px; font-weight: 800; margin: 8px 0; }
+.policy-card .pc-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+/* ===== COUNTRY CHIPS ===== */
+.chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.chip:hover { border-color: var(--primary-light); background: var(--info-light); }
+.chip.selected {
+    border-color: var(--primary);
+    background: var(--info-light);
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.chip.selected i { color: var(--primary); }
+
+.chip-sm {
+    padding: 5px 12px;
+    font-size: 11px;
+    border-radius: 6px;
+    border-width: 1px;
+}
+
+/* ===== SERVICE BADGE ===== */
+.service-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--info-light);
+    color: var(--info);
+    margin: 2px 3px 2px 0;
+}
+
+/* ===== TIMELINE ===== */
+.timeline {
+    position: relative;
+    padding-left: 28px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border);
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+    background: white;
+}
+
+.timeline-item.approved::before { border-color: var(--success); background: var(--success-light); }
+.timeline-item.rejected::before { border-color: var(--danger); background: var(--danger-light); }
+.timeline-item.pending::before { border-color: var(--warning); background: var(--warning-light); }
+
+.timeline-item .tl-date { font-size: 10px; color: var(--text-tertiary); font-weight: 600; }
+.timeline-item .tl-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-top: 2px; }
+.timeline-item .tl-desc { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ===== KPI GRID ===== */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.kpi-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border);
+}
+
+.kpi-card .kpi-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-tertiary);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.kpi-card .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.kpi-card .kpi-sub {
+    font-size: 10px;
+    color: var(--text-tertiary);
+    margin-top: 6px;
+}
+
+/* ===== UTILITY ===== */
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.font-mono { font-family: 'Cascadia Code', 'Consolas', monospace; }
+.fw-700 { font-weight: 700; }
+.text-sm { font-size: 11px; }
+.text-xs { font-size: 10px; }
+.text-secondary { color: var(--text-secondary); }
+.text-tertiary { color: var(--text-tertiary); }
+.text-primary-c { color: var(--primary); }
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.text-accent { color: var(--accent); }
+.mt-8 { margin-top: 8px; }
+.mt-16 { margin-top: 16px; }
+.mt-24 { margin-top: 24px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.gap-16 { gap: 16px; }
+.d-flex { display: flex; }
+.align-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.flex-1 { flex: 1; }
+
+/* ===== DELETE ROW BUTTON ===== */
+.btn-delete-row {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent;
+    color: var(--text-tertiary);
+    transition: all 0.15s;
+}
+.btn-delete-row:hover {
+    background: var(--danger-light);
+    color: var(--danger);
+    border-color: #f5c6cb;
+}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-dark); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* ===== ANIMATED DOT ===== */
+.pulse-dot {
+    width: 8px; height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    display: inline-block;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 124, 16, 0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(16, 124, 16, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 124, 16, 0); }
+}
+
+/* ===== MARGIN INDICATOR ===== */
+.margin-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.margin-indicator.good { background: var(--success-light); color: var(--success); }
+.margin-indicator.bad { background: var(--danger-light); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- ===== POWER PLATFORM HEADER ===== -->
+<div class="pp-header">
+    <div class="waffle"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="pp-logo">
+        <i class="fas fa-play"></i>
+        Power Apps <span class="app-name">| Roraima — Motor de Costeo</span>
+    </div>
+    <div class="pp-env">
+        <div class="env-badge"><i class="fas fa-globe" style="margin-right:4px;"></i> Produccion</div>
+        <div class="env-badge"><i class="fas fa-database" style="margin-right:4px;"></i> SharePoint: GovernanceLab</div>
+        <div class="pp-avatar">GC</div>
+    </div>
+</div>
+
+<!-- ===== APP LAYOUT ===== -->
+<div class="app-container">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-name">RORAIMA <span>Costeo</span></div>
+            <div class="brand-sub">Motor de Costeo v2.0</div>
+        </div>
+
+        <div class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">Principal</div>
+                <div class="nav-item active" onclick="showScreen('dashboard')">
+                    <i class="fas fa-th-large"></i> Dashboard
+                </div>
+                <div class="nav-item" onclick="showScreen('costeos')">
+                    <i class="fas fa-folder-open"></i> Mis Costeos
+                    <span class="badge-count">8</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('nuevo')">
+                    <i class="fas fa-plus-circle"></i> Nuevo Costeo
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Informes</div>
+                <div class="nav-item" onclick="showScreen('cotizacion')">
+                    <i class="fas fa-file-invoice-dollar"></i> Cotizaciones
+                </div>
+                <div class="nav-item" onclick="showScreen('presupuesto')">
+                    <i class="fas fa-chart-pie"></i> Presupuestos
+                </div>
+                <div class="nav-item" onclick="showScreen('aprobaciones')">
+                    <i class="fas fa-clipboard-check"></i> Aprobaciones
+                    <span class="badge-count">2</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('visualizador')">
+                    <i class="fas fa-chart-bar"></i> Visualizador
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">Administracion</div>
+                <div class="nav-item" onclick="showScreen('rrhh')">
+                    <i class="fas fa-users"></i> Tarifas RRHH
+                </div>
+                <div class="nav-item" onclick="showScreen('partners')">
+                    <i class="fas fa-handshake"></i> Partners
+                </div>
+                <div class="nav-item" onclick="showScreen('insumos')">
+                    <i class="fas fa-boxes-stacked"></i> Insumos
+                </div>
+                <div class="nav-item" onclick="showScreen('catalogos')">
+                    <i class="fas fa-list-alt"></i> Catalogos
+                </div>
+                <div class="nav-item" onclick="showScreen('politicas')">
+                    <i class="fas fa-shield-halved"></i> Politicas
+                </div>
+                <div class="nav-item" onclick="showScreen('config')">
+                    <i class="fas fa-cog"></i> Configuracion
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar">GC</div>
+            <div class="user-info">
+                <div class="name">Gabriel Chacon</div>
+                <div class="role">Account Manager</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: DASHBOARD -->
+        <!-- ============================================================ -->
+        <div class="screen active" id="screen-dashboard">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, var(--primary), var(--accent));">
+                    <i class="fas fa-th-large"></i>
+                </div>
+                <div>
+                    <div class="sh-title">Dashboard</div>
+                    <div class="sh-subtitle">Vista general del motor de costeo — Abril 2026</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-sync-alt"></i> Actualizar</button>
+                    <button class="btn btn-primary btn-sm" onclick="showScreen('nuevo')"><i class="fas fa-plus"></i> Nuevo Costeo</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--info-light); color: var(--info);"><i class="fas fa-folder-open"></i></div>
+                        <div>
+                            <div class="stat-value">8</div>
+                            <div class="stat-label">Costeos Totales</div>
+                            <div class="stat-change up"><i class="fas fa-arrow-up"></i> 2 este mes</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--success-light); color: var(--success);"><i class="fas fa-check-circle"></i></div>
+                        <div>
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">Completados</div>
+                            <div class="stat-change up"><i class="fas fa-arrow-up"></i> 75% rate</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--warning-light); color: #92400e;"><i class="fas fa-clock"></i></div>
+                        <div>
+                            <div class="stat-value">2</div>
+                            <div class="stat-label">En Progreso</div>
+                            <div class="stat-change"><span class="pulse-dot"></span> Activos</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #e8f5e9; color: #1b5e20;"><i class="fas fa-dollar-sign"></i></div>
+                        <div>
+                            <div class="stat-value">$247K</div>
+                            <div class="stat-label">Total Costeado</div>
+                            <div class="stat-change up"><i class="fas fa-arrow-up"></i> +12% vs Q1</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-split" style="gap: 20px;">
+                    <!-- Recent Costeos -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-clock text-secondary"></i>
+                            <span class="ch-title">Costeos Recientes</span>
+                            <span class="ch-badge"><button class="btn btn-ghost btn-sm" onclick="showScreen('costeos')">Ver todos <i class="fas fa-arrow-right"></i></button></span>
+                        </div>
+                        <div style="overflow-x:auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Costing ID</th>
+                                        <th>Proyecto</th>
+                                        <th>Status</th>
+                                        <th>Total USD</th>
+                                        <th>Fecha</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr style="cursor:pointer;" onclick="showScreen('costeos')">
+                                        <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95383527658-V4</span></td>
+                                        <td>Mesa de Ayuda Lenovo LATAM</td>
+                                        <td><span class="status-badge status-open">En Progreso</span></td>
+                                        <td class="text-right fw-700">$45,200</td>
+                                        <td class="text-secondary text-sm">07/04/2026</td>
+                                    </tr>
+                                    <tr style="cursor:pointer;">
+                                        <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95383429279-V1</span></td>
+                                        <td>Mesa de Ayuda Gamma</td>
+                                        <td><span class="status-badge status-completed">Completado</span></td>
+                                        <td class="text-right fw-700">$87,650</td>
+                                        <td class="text-secondary text-sm">01/04/2026</td>
+                                    </tr>
+                                    <tr style="cursor:pointer;">
+                                        <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384102893</span></td>
+                                        <td>Soporte HP Enterprise Caribe</td>
+                                        <td><span class="status-badge status-completed">Completado</span></td>
+                                        <td class="text-right fw-700">$62,300</td>
+                                        <td class="text-secondary text-sm">28/03/2026</td>
+                                    </tr>
+                                    <tr style="cursor:pointer;">
+                                        <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384287401</span></td>
+                                        <td>Rollout Cisco Colombia</td>
+                                        <td><span class="status-badge status-draft">Borrador</span></td>
+                                        <td class="text-right fw-700">$18,900</td>
+                                        <td class="text-secondary text-sm">25/03/2026</td>
+                                    </tr>
+                                    <tr style="cursor:pointer;">
+                                        <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384501772</span></td>
+                                        <td>Warehousing Dell Mexico</td>
+                                        <td><span class="status-badge status-completed">Completado</span></td>
+                                        <td class="text-right fw-700">$33,150</td>
+                                        <td class="text-secondary text-sm">20/03/2026</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Chart -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-chart-bar text-secondary"></i>
+                            <span class="ch-title">Costos por Pais (Top 5)</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-bars" style="height: 180px; padding-bottom: 30px;">
+                                <div class="chart-bar" style="height: 90%; background: linear-gradient(180deg, var(--primary), var(--accent));">
+                                    <span class="bar-value">$72K</span>
+                                    <span class="bar-label">Chile</span>
+                                </div>
+                                <div class="chart-bar" style="height: 70%; background: linear-gradient(180deg, var(--primary-light), #4fc3f7);">
+                                    <span class="bar-value">$56K</span>
+                                    <span class="bar-label">Colombia</span>
+                                </div>
+                                <div class="chart-bar" style="height: 55%; background: linear-gradient(180deg, #0097b2, #00e5ff);">
+                                    <span class="bar-value">$44K</span>
+                                    <span class="bar-label">Mexico</span>
+                                </div>
+                                <div class="chart-bar" style="height: 40%; background: linear-gradient(180deg, #4db6ac, #80cbc4);">
+                                    <span class="bar-value">$32K</span>
+                                    <span class="bar-label">USA</span>
+                                </div>
+                                <div class="chart-bar" style="height: 28%; background: linear-gradient(180deg, #90a4ae, #b0bec5);">
+                                    <span class="bar-value">$22K</span>
+                                    <span class="bar-label">Peru</span>
+                                </div>
+                            </div>
+
+                            <div class="donut-container" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
+                                <div class="donut-chart" style="background: conic-gradient(var(--primary) 0% 42%, var(--accent) 42% 68%, var(--success) 68% 82%, var(--warning) 82% 94%, var(--border-dark) 94% 100%);">
+                                    <div class="donut-center">
+                                        <span class="dc-value">$247K</span>
+                                        <span class="dc-label">Total</span>
+                                    </div>
+                                </div>
+                                <div class="donut-legend">
+                                    <div class="donut-legend-item"><span class="dl-color" style="background:var(--primary);"></span> Personal (42%)</div>
+                                    <div class="donut-legend-item"><span class="dl-color" style="background:var(--accent);"></span> Insumos (26%)</div>
+                                    <div class="donut-legend-item"><span class="dl-color" style="background:var(--success);"></span> Viaje (14%)</div>
+                                    <div class="donut-legend-item"><span class="dl-color" style="background:var(--warning);"></span> Logistica (12%)</div>
+                                    <div class="donut-legend-item"><span class="dl-color" style="background:var(--border-dark);"></span> Admin (6%)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: MIS COSTEOS -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-costeos">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #1e3a5f, var(--primary));"><i class="fas fa-folder-open"></i></div>
+                <div>
+                    <div class="sh-title">Mis Costeos</div>
+                    <div class="sh-subtitle">Listado completo de costeos de proyecto</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-file-export"></i> Exportar</button>
+                    <button class="btn btn-primary btn-sm" onclick="showScreen('nuevo')"><i class="fas fa-plus"></i> Nuevo Costeo</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar por proyecto, ID o pais...">
+                    </div>
+                    <select class="form-control" style="width:140px;"><option>Todos los status</option><option>Completado</option><option>En Progreso</option><option>Borrador</option></select>
+                    <select class="form-control" style="width:140px;"><option>Todos los paises</option><option>Chile</option><option>Colombia</option><option>Mexico</option><option>USA</option></select>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">8 costeos encontrados</span>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Costing ID</th>
+                                    <th>Proyecto</th>
+                                    <th>Oport. SAP</th>
+                                    <th>Items</th>
+                                    <th>Pais</th>
+                                    <th>Status</th>
+                                    <th>Version</th>
+                                    <th class="text-right">Total USD</th>
+                                    <th>Elaborado</th>
+                                    <th>Fecha</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95383527658-V4</span></td>
+                                    <td class="fw-700">Mesa de Ayuda Lenovo LATAM</td>
+                                    <td class="font-mono text-sm">5587</td>
+                                    <td class="text-center">3</td>
+                                    <td>Multi-pais</td>
+                                    <td><span class="status-badge status-open">En Progreso</span></td>
+                                    <td class="text-center">V4</td>
+                                    <td class="text-right fw-700">$45,200</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-sm text-secondary">07/04/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95383429279-V1</span></td>
+                                    <td class="fw-700">Mesa de Ayuda Gamma</td>
+                                    <td class="font-mono text-sm">5214521</td>
+                                    <td class="text-center">2</td>
+                                    <td>Chile, USA</td>
+                                    <td><span class="status-badge status-completed">Completado</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$87,650</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-sm text-secondary">01/04/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384102893</span></td>
+                                    <td class="fw-700">Soporte HP Enterprise Caribe</td>
+                                    <td class="font-mono text-sm">6102</td>
+                                    <td class="text-center">5</td>
+                                    <td>Jamaica, T&amp;T</td>
+                                    <td><span class="status-badge status-completed">Completado</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$62,300</td>
+                                    <td>Maria Lopez</td>
+                                    <td class="text-sm text-secondary">28/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384287401</span></td>
+                                    <td class="fw-700">Rollout Cisco Colombia</td>
+                                    <td class="font-mono text-sm">6205</td>
+                                    <td class="text-center">4</td>
+                                    <td>Colombia</td>
+                                    <td><span class="status-badge status-draft">Borrador</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$18,900</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-sm text-secondary">25/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384501772</span></td>
+                                    <td class="fw-700">Warehousing Dell Mexico</td>
+                                    <td class="font-mono text-sm">6310</td>
+                                    <td class="text-center">2</td>
+                                    <td>Mexico</td>
+                                    <td><span class="status-badge status-completed">Completado</span></td>
+                                    <td class="text-center">V2</td>
+                                    <td class="text-right fw-700">$33,150</td>
+                                    <td>Carlos Mendez</td>
+                                    <td class="text-sm text-secondary">20/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384609188</span></td>
+                                    <td class="fw-700">Soporte Remoto Banco Nacional CR</td>
+                                    <td class="font-mono text-sm">6412</td>
+                                    <td class="text-center">1</td>
+                                    <td>Costa Rica</td>
+                                    <td><span class="status-badge status-completed">Completado</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$15,800</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-sm text-secondary">15/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384720455</span></td>
+                                    <td class="fw-700">Managed Services AWS Peru</td>
+                                    <td class="font-mono text-sm">6580</td>
+                                    <td class="text-center">3</td>
+                                    <td>Peru</td>
+                                    <td><span class="status-badge status-completed">Completado</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$28,400</td>
+                                    <td>Maria Lopez</td>
+                                    <td class="text-sm text-secondary">10/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-95384831290</span></td>
+                                    <td class="fw-700">IMAC Services Argentina</td>
+                                    <td class="font-mono text-sm">6701</td>
+                                    <td class="text-center">2</td>
+                                    <td>Argentina</td>
+                                    <td><span class="status-badge status-open">En Progreso</span></td>
+                                    <td class="text-center">V1</td>
+                                    <td class="text-right fw-700">$12,350</td>
+                                    <td>Carlos Mendez</td>
+                                    <td class="text-sm text-secondary">05/03/2026</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: NUEVO COSTEO (WIZARD — 6 STEPS) -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-nuevo">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, var(--accent-dark), var(--accent));"><i class="fas fa-plus-circle"></i></div>
+                <div>
+                    <div class="sh-title">Nuevo Costeo de Proyecto</div>
+                    <div class="sh-subtitle">Complete los 5 pasos para generar el costeo</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm" onclick="showScreen('dashboard')"><i class="fas fa-times"></i> Cancelar</button>
+                </div>
+            </div>
+
+            <!-- Wizard Steps -->
+            <div class="wizard-steps">
+                <div class="wizard-step active" id="ws-1">
+                    <div class="ws-num">1</div>
+                    <span class="ws-label">Datos del Proyecto</span>
+                </div>
+                <div class="wizard-step" id="ws-2">
+                    <div class="ws-num">2</div>
+                    <span class="ws-label">Variables Macro</span>
+                </div>
+                <div class="wizard-step" id="ws-3">
+                    <div class="ws-num">3</div>
+                    <span class="ws-label">Paises y Areas</span>
+                </div>
+                <div class="wizard-step" id="ws-4">
+                    <div class="ws-num">4</div>
+                    <span class="ws-label">Items + Costos</span>
+                </div>
+                <div class="wizard-step" id="ws-5">
+                    <div class="ws-num">5</div>
+                    <span class="ws-label">Resumen</span>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <!-- STEP 1: Datos del Proyecto -->
+                <div class="wizard-panel active" id="wp-1">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <i class="fas fa-clipboard-list text-primary-c"></i>
+                            <span class="ch-title">Informacion General del Proyecto</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Nombre del Proyecto <span class="required">*</span></label>
+                                    <input type="text" class="form-control" value="Mesa de Ayuda Lenovo LATAM">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Oportunidad SAP</label>
+                                    <input type="text" class="form-control" value="5587" placeholder="Ej: 5214521">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Elaborado por <span class="required">*</span></label>
+                                    <input type="text" class="form-control" value="Gabriel Chacon" disabled>
+                                    <span class="form-hint">Detectado automaticamente via Azure AD</span>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Fecha</label>
+                                    <input type="date" class="form-control" value="2026-04-07" disabled>
+                                </div>
+                                <div class="form-group full" style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px;">
+                                    <label class="form-label"><i class="fas fa-history" style="color:var(--accent);margin-right:4px;"></i> Iniciar desde un Costeo Previo? (opcional)</label>
+                                    <select class="form-control" style="max-width: 500px;">
+                                        <option value="">— Crear costeo nuevo desde cero —</option>
+                                        <option value="ID-95383429279-V1">ID-95383429279-V1 — Mesa de Ayuda Gamma ($87,650)</option>
+                                        <option value="ID-95383527658-V3">ID-95383527658-V3 — Test ($2,500)</option>
+                                        <option value="ID-95384102893">ID-95384102893 — Soporte HP Caribe ($62,300)</option>
+                                        <option value="ID-95384501772">ID-95384501772-V2 — Warehousing Dell Mexico ($33,150)</option>
+                                    </select>
+                                    <span class="form-hint">Si seleccionas un costeo previo, se copiaran sus variables, items y costos como base para esta nueva version.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-info-circle text-accent"></i>
+                            <span class="ch-title">Premisas del Motor de Costeo</span>
+                        </div>
+                        <div class="card-body">
+                            <div style="display:flex; gap: 24px;">
+                                <div style="flex:1; padding: 12px 16px; background: var(--info-light); border-radius: 6px; font-size: 12px; color: var(--text-secondary);">
+                                    <strong style="color:var(--info);">Periodo maximo:</strong> 36 meses de operacion
+                                </div>
+                                <div style="flex:1; padding: 12px 16px; background: var(--warning-light); border-radius: 6px; font-size: 12px; color: var(--text-secondary);">
+                                    <strong style="color:#92400e;">Ramp Up max:</strong> 9 meses
+                                </div>
+                                <div style="flex:1; padding: 12px 16px; background: var(--danger-light); border-radius: 6px; font-size: 12px; color: var(--text-secondary);">
+                                    <strong style="color:var(--danger);">Ramp Down max:</strong> 3 meses
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Variables Macroeconomicas -->
+                <div class="wizard-panel" id="wp-2">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <i class="fas fa-sliders-h text-primary-c"></i>
+                            <span class="ch-title">Variables Macroeconomicas del Proyecto</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-grid form-grid-4">
+                                <div class="form-group">
+                                    <label class="form-label">Meses Operacion <span class="required">*</span></label>
+                                    <input type="number" class="form-control" value="36" min="1" max="36">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Inflacion Interanual</label>
+                                    <input type="text" class="form-control" value="3.00%">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Meses Ramp Up</label>
+                                    <input type="number" class="form-control" value="1" min="0" max="9">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Meses Ramp Down</label>
+                                    <input type="number" class="form-control" value="1" min="0" max="3">
+                                </div>
+                            </div>
+
+                            <div style="border-top: 1px solid var(--border); margin: 20px 0; padding-top: 16px;">
+                                <div class="text-sm fw-700 mb-8" style="color:var(--text-secondary);">MARGENES Y RECARGOS</div>
+                            </div>
+
+                            <div class="form-grid form-grid-4">
+                                <div class="form-group">
+                                    <label class="form-label">Costo de Oportunidad</label>
+                                    <input type="text" class="form-control" value="5.00%">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Imprevisto</label>
+                                    <input type="text" class="form-control" value="5.00%">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Overhead</label>
+                                    <input type="text" class="form-control" value="5.00%">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Margen <span class="required">*</span></label>
+                                    <input type="text" class="form-control" value="30.00%" style="font-weight:700; color: var(--success);">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 14px 20px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-exclamation-triangle" style="color: #d97706;"></i>
+                        <span class="text-sm" style="color:#92400e;">Estos parametros afectan el calculo de <strong>todos los items</strong> del costeo. Modificarlos recalculara automaticamente los costos.</span>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Paises y Areas de Costo (NEW) -->
+                <div class="wizard-panel" id="wp-3">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <i class="fas fa-globe-americas text-primary-c"></i>
+                            <span class="ch-title">Seleccion de Paises</span>
+                            <span class="ch-badge text-sm text-secondary">Selecciona los paises donde opera el proyecto</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chip-grid">
+                                <div class="chip selected" onclick="this.classList.toggle('selected')">
+                                    <i class="fas fa-check-circle"></i> Chile
+                                </div>
+                                <div class="chip selected" onclick="this.classList.toggle('selected')">
+                                    <i class="fas fa-check-circle"></i> Colombia
+                                </div>
+                                <div class="chip selected" onclick="this.classList.toggle('selected')">
+                                    <i class="fas fa-check-circle"></i> Mexico
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> USA
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Argentina
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Peru
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Costa Rica
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Jamaica
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Panama
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="far fa-circle"></i> Ecuador
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-layer-group text-accent"></i>
+                            <span class="ch-title">Areas de Costo Habilitadas</span>
+                            <span class="ch-badge text-sm text-secondary">Selecciona las categorias de gasto aplicables</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="chip-grid">
+                                <div class="chip selected" onclick="this.classList.toggle('selected')" style="border-color: var(--primary);">
+                                    <i class="fas fa-users" style="color:var(--primary);"></i> Personal
+                                </div>
+                                <div class="chip selected" onclick="this.classList.toggle('selected')" style="border-color: var(--accent);">
+                                    <i class="fas fa-plane" style="color:var(--accent);"></i> Costos Viaje
+                                </div>
+                                <div class="chip selected" onclick="this.classList.toggle('selected')" style="border-color: var(--warning);">
+                                    <i class="fas fa-truck" style="color:var(--warning);"></i> Logistica
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="fas fa-box" style="color:var(--text-tertiary);"></i> Insumos
+                                </div>
+                                <div class="chip" onclick="this.classList.toggle('selected')">
+                                    <i class="fas fa-building" style="color:var(--text-tertiary);"></i> Administracion
+                                </div>
+                            </div>
+
+                            <div style="margin-top:20px; padding: 14px 18px; background: var(--info-light); border-radius: 8px; display:flex; align-items:center; gap:10px;">
+                                <i class="fas fa-info-circle" style="color:var(--info);"></i>
+                                <span class="text-sm" style="color:var(--info);">Las areas seleccionadas determinan las categorias disponibles en el paso de Items + Costos. Puedes agregar o quitar areas en cualquier momento.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Items de Servicio + Detalle de Costos (MERGED) -->
+                <div class="wizard-panel" id="wp-4">
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <i class="fas fa-boxes text-primary-c"></i>
+                            <span class="ch-title">Servicios Facturables</span>
+                            <span class="ch-badge">
+                                <button class="btn btn-accent btn-sm" onclick="showToast('Item agregado', 'success')"><i class="fas fa-plus"></i> Agregar Item</button>
+                            </span>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="items-grid">
+                                <div class="ig-header">
+                                    <span></span>
+                                    <span>Item</span>
+                                    <span>Categoria</span>
+                                    <span>Descripcion</span>
+                                    <span>Pais</span>
+                                    <span>Cantidad</span>
+                                    <span>% Indir.</span>
+                                    <span></span>
+                                </div>
+                                <div class="ig-row">
+                                    <span class="row-num">1</span>
+                                    <span class="fw-700">1</span>
+                                    <select class="form-control" style="border:none;padding:8px 10px;font-size:12px;"><option selected>Labor</option><option>Logistica</option><option>Warehousing</option><option>Infraestructura</option><option>Equipamiento</option><option>Telecomunicaciones</option></select>
+                                    <input type="text" value="Soporte Remoto L1/L2" style="font-size:12px;">
+                                    <select style="font-size:12px;"><option selected>Chile</option><option>Colombia</option><option>Mexico</option><option>USA</option><option>Argentina</option></select>
+                                    <input type="number" value="100" style="text-align:right;font-size:12px;">
+                                    <input type="text" value="33.3%" style="text-align:right;font-size:12px;">
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.ig-row').remove(); showToast('Item eliminado', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="ig-row">
+                                    <span class="row-num">2</span>
+                                    <span class="fw-700">2</span>
+                                    <select class="form-control" style="border:none;padding:8px 10px;font-size:12px;"><option>Labor</option><option>Logistica</option><option selected>Warehousing</option><option>Infraestructura</option><option>Equipamiento</option></select>
+                                    <input type="text" value="Almacenamiento Consumibles" style="font-size:12px;">
+                                    <select style="font-size:12px;"><option>Chile</option><option>Colombia</option><option>Mexico</option><option selected>USA</option></select>
+                                    <input type="number" value="1000" style="text-align:right;font-size:12px;">
+                                    <input type="text" value="66.7%" style="text-align:right;font-size:12px;">
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.ig-row').remove(); showToast('Item eliminado', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="ig-row">
+                                    <span class="row-num">3</span>
+                                    <span class="fw-700">3</span>
+                                    <select class="form-control" style="border:none;padding:8px 10px;font-size:12px;"><option selected>Labor</option><option>Logistica</option><option>Warehousing</option></select>
+                                    <input type="text" value="Field Service Technician L1" style="font-size:12px;">
+                                    <select style="font-size:12px;"><option>Chile</option><option selected>Colombia</option><option>Mexico</option></select>
+                                    <input type="number" value="50" style="text-align:right;font-size:12px;">
+                                    <input type="text" value="50.0%" style="text-align:right;font-size:12px;">
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.ig-row').remove(); showToast('Item eliminado', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cost Detail section below items -->
+                    <div class="d-flex align-center justify-between mb-16">
+                        <div>
+                            <div class="text-sm fw-700 text-secondary">DETALLE DE COSTOS POR ITEM</div>
+                            <div class="d-flex align-center gap-16 mt-8">
+                                <button class="btn btn-primary btn-sm" style="min-width:180px;">1 — Soporte Remoto L1/L2 (Chile)</button>
+                                <button class="btn btn-outline btn-sm">2 — Almacenamiento (USA)</button>
+                                <button class="btn btn-outline btn-sm">3 — Field Service (Colombia)</button>
+                            </div>
+                        </div>
+                        <button class="btn btn-success" onclick="showToast('Calculo ejecutado correctamente. 12 lineas generadas.', 'success')">
+                            <i class="fas fa-calculator"></i> Calcular Costos
+                        </button>
+                    </div>
+
+                    <div class="card mb-16">
+                        <div class="card-header">
+                            <i class="fas fa-coins text-primary-c"></i>
+                            <span class="ch-title">Costos — Item 1: Soporte Remoto L1/L2 (Chile, 100 uds)</span>
+                        </div>
+                        <div class="card-body" style="padding:0;">
+                            <div class="cost-detail-grid">
+                                <div class="cdg-header">
+                                    <span>#</span>
+                                    <span>Concepto/Actividad</span>
+                                    <span>Categoria L1</span>
+                                    <span>Sub-Categoria</span>
+                                    <span>Recurso</span>
+                                    <span>Etapa</span>
+                                    <span>Qty</span>
+                                    <span>Unidad</span>
+                                    <span>Costo USD</span>
+                                    <span></span>
+                                </div>
+                                <div class="cdg-row">
+                                    <span class="row-num">1</span>
+                                    <input value="PM de Ramp UP" style="font-weight:600;">
+                                    <select><option selected>Personal</option><option>Costos_Viaje</option><option>Insumos_Operacionales</option></select>
+                                    <select><option selected>LABOR_INTERNA</option><option>LABOR_EXTERNA</option></select>
+                                    <select><option selected>Project Manager</option><option>SDM</option><option>Technician L1</option></select>
+                                    <select><option selected>Ramp Up</option><option>Operacion</option><option>Ramp Down</option></select>
+                                    <input value="1" style="text-align:right;">
+                                    <select><option selected>Mes</option><option>Hora</option><option>Fee</option></select>
+                                    <span class="fw-700 text-right" style="color:var(--primary);">$4,075</span>
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.cdg-row').remove(); showToast('Linea de costo eliminada', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="cdg-row">
+                                    <span class="row-num">2</span>
+                                    <input value="Licencias Service Desk">
+                                    <select><option>Personal</option><option>Costos_Viaje</option><option selected>Insumos_Operacionales</option></select>
+                                    <select><option selected>COMUNICACIONES</option><option>CONSUMIBLES</option></select>
+                                    <span class="text-tertiary" style="padding:7px 10px;">N/A</span>
+                                    <select><option selected>Ramp Up</option><option>Operacion</option><option>Ramp Down</option></select>
+                                    <input value="100" style="text-align:right;">
+                                    <select><option>Mes</option><option>Hora</option><option selected>Fee (x Item)</option></select>
+                                    <span class="fw-700 text-right" style="color:var(--primary);">$2,500</span>
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.cdg-row').remove(); showToast('Linea de costo eliminada', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="cdg-row">
+                                    <span class="row-num">3</span>
+                                    <input value="Tecnicos Soporte Remoto L1">
+                                    <select><option selected>Personal</option></select>
+                                    <select><option selected>LABOR_INTERNA</option></select>
+                                    <select><option>Project Manager</option><option selected>Technician L1 (Chile)</option></select>
+                                    <select><option>Ramp Up</option><option selected>Operacion</option></select>
+                                    <input value="36" style="text-align:right;">
+                                    <select><option selected>Mes</option></select>
+                                    <span class="fw-700 text-right" style="color:var(--primary);">$39,245</span>
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.cdg-row').remove(); showToast('Linea de costo eliminada', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="cdg-row">
+                                    <span class="row-num">4</span>
+                                    <input value="SDM exclusivo para la cuenta">
+                                    <select><option selected>Personal</option></select>
+                                    <select><option selected>LABOR_INTERNA</option></select>
+                                    <select><option selected>Service Delivery Manager</option></select>
+                                    <select><option>Ramp Up</option><option selected>Operacion</option></select>
+                                    <input value="36" style="text-align:right;">
+                                    <select><option selected>Mes</option></select>
+                                    <span class="fw-700 text-right" style="color:var(--primary);">$176,040</span>
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.cdg-row').remove(); showToast('Linea de costo eliminada', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                                <div class="cdg-row">
+                                    <span class="row-num">5</span>
+                                    <input value="PM de Ramp Down">
+                                    <select><option selected>Personal</option></select>
+                                    <select><option selected>LABOR_INTERNA</option></select>
+                                    <select><option selected>Project Manager</option></select>
+                                    <select><option>Ramp Up</option><option>Operacion</option><option selected>Ramp Down</option></select>
+                                    <input value="1" style="text-align:right;">
+                                    <select><option selected>Mes</option></select>
+                                    <span class="fw-700 text-right" style="color:var(--primary);">$4,075</span>
+                                    <span style="text-align:center;"><button class="btn-delete-row" onclick="this.closest('.cdg-row').remove(); showToast('Linea de costo eliminada', 'warning')"><i class="fas fa-trash-alt"></i></button></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cost Phase Breakdown -->
+                    <div class="cost-breakdown">
+                        <div class="cost-phase" style="border-top: 3px solid var(--warning);">
+                            <div class="phase-name"><i class="fas fa-rocket" style="color:var(--warning);"></i> Ramp Up</div>
+                            <div class="phase-value" style="color: var(--warning);">$6,575</div>
+                            <div class="phase-pct">1 mes — 2.9%</div>
+                        </div>
+                        <div class="cost-phase" style="border-top: 3px solid var(--primary);">
+                            <div class="phase-name"><i class="fas fa-play-circle" style="color:var(--primary);"></i> Operacion</div>
+                            <div class="phase-value" style="color: var(--primary);">$215,285</div>
+                            <div class="phase-pct">36 meses — 94.2%</div>
+                        </div>
+                        <div class="cost-phase" style="border-top: 3px solid var(--danger);">
+                            <div class="phase-name"><i class="fas fa-flag-checkered" style="color:var(--danger);"></i> Ramp Down</div>
+                            <div class="phase-value" style="color: var(--danger);">$4,075</div>
+                            <div class="phase-pct">1 mes — 1.8%</div>
+                        </div>
+                    </div>
+
+                    <div class="total-bar">
+                        <div class="tb-item">
+                            <div class="tb-label">Costo Directo</div>
+                            <div class="tb-value">$225,935</div>
+                        </div>
+                        <div class="tb-item">
+                            <div class="tb-label">+ Margenes (45%)</div>
+                            <div class="tb-value accent">$101,671</div>
+                        </div>
+                        <div class="tb-item">
+                            <div class="tb-label">Precio Venta</div>
+                            <div class="tb-value success">$327,606</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 5: Resumen del Presupuesto -->
+                <div class="wizard-panel" id="wp-5">
+                    <!-- KPI Cards -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card" style="border-top: 3px solid var(--primary);">
+                            <div class="kpi-label">Costo Total</div>
+                            <div class="kpi-value" style="color:var(--primary);">$225,935</div>
+                            <div class="kpi-sub">Costos directos + indirectos</div>
+                        </div>
+                        <div class="kpi-card" style="border-top: 3px solid var(--accent);">
+                            <div class="kpi-label">Facturacion</div>
+                            <div class="kpi-value" style="color:var(--accent);">$327,606</div>
+                            <div class="kpi-sub">Precio de venta al cliente</div>
+                        </div>
+                        <div class="kpi-card" style="border-top: 3px solid var(--success);">
+                            <div class="kpi-label">Margen</div>
+                            <div class="kpi-value" style="color:var(--success);">30%</div>
+                            <div class="kpi-sub"><i class="fas fa-check-circle"></i> Cumple politica</div>
+                        </div>
+                        <div class="kpi-card" style="border-top: 3px solid var(--warning);">
+                            <div class="kpi-label">Total Proyecto</div>
+                            <div class="kpi-value" style="color:#d97706;">$562,346</div>
+                            <div class="kpi-sub">Facturacion total al cliente</div>
+                        </div>
+                    </div>
+
+                    <!-- Summary details -->
+                    <div class="detail-split" style="gap:20px;" class="mb-24">
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-clipboard-list text-primary-c"></i>
+                                <span class="ch-title">Datos del Proyecto</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-grid">
+                                    <div><div class="text-xs text-tertiary">Proyecto</div><div class="fw-700">Mesa de Ayuda Lenovo LATAM</div></div>
+                                    <div><div class="text-xs text-tertiary">Oportunidad SAP</div><div class="fw-700 font-mono">5587</div></div>
+                                    <div><div class="text-xs text-tertiary">Elaborado por</div><div class="fw-700">Gabriel Chacon</div></div>
+                                    <div><div class="text-xs text-tertiary">Fecha</div><div class="fw-700">07/04/2026</div></div>
+                                    <div><div class="text-xs text-tertiary">Paises</div><div class="fw-700">Chile, Colombia, Mexico</div></div>
+                                    <div><div class="text-xs text-tertiary">Periodo</div><div class="fw-700">36 meses + 1 RU + 1 RD</div></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-boxes text-accent"></i>
+                                <span class="ch-title">Items de Servicio (3)</span>
+                            </div>
+                            <div class="card-body">
+                                <table class="data-table">
+                                    <thead><tr><th>Item</th><th>Descripcion</th><th class="text-right">Costo</th></tr></thead>
+                                    <tbody>
+                                        <tr><td class="fw-700">1</td><td>Soporte Remoto L1/L2 (Chile)</td><td class="text-right fw-700">$225,935</td></tr>
+                                        <tr><td class="fw-700">2</td><td>Almacenamiento (USA)</td><td class="text-right fw-700">$98,200</td></tr>
+                                        <tr><td class="fw-700">3</td><td>Field Service (Colombia)</td><td class="text-right fw-700">$57,540</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="card mt-24">
+                        <div class="card-body" style="display:flex; align-items:center; justify-content:center; gap: 16px; padding: 24px;">
+                            <button class="btn btn-outline btn-lg" onclick="wizardGoTo(1)"><i class="fas fa-edit"></i> Editar</button>
+                            <button class="btn btn-primary btn-lg" onclick="showToast('PDF del presupuesto generado y guardado en SharePoint', 'success')"><i class="fas fa-file-pdf"></i> Generar PDF</button>
+                            <button class="btn btn-accent btn-lg" onclick="showToast('Presupuesto enviado por email al equipo', 'info')"><i class="fas fa-envelope"></i> Enviar por Email</button>
+                            <button class="btn btn-success btn-lg" onclick="showToast('Costeo enviado a aprobacion. Se notifico al VP de Operaciones.', 'success')"><i class="fas fa-paper-plane"></i> Enviar a Aprobacion</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wizard Footer -->
+            <div class="wizard-footer">
+                <button class="btn btn-outline" id="btn-prev" onclick="wizardPrev()" style="visibility:hidden;"><i class="fas fa-arrow-left"></i> Anterior</button>
+                <div class="text-sm text-secondary">Paso <span id="wizard-current">1</span> de 5</div>
+                <button class="btn btn-primary" id="btn-next" onclick="wizardNext()">Siguiente <i class="fas fa-arrow-right"></i></button>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: COTIZACION -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-cotizacion">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #0b5e0b, var(--success));"><i class="fas fa-file-invoice-dollar"></i></div>
+                <div>
+                    <div class="sh-title">Cotizacion de Proyecto</div>
+                    <div class="sh-subtitle">Generar cotizacion para cliente o uso interno</div>
+                </div>
+                <div class="sh-actions">
+                    <select class="form-control" style="width:280px; font-weight:600;">
+                        <option>ID-95383429279-V1 — Mesa de Ayuda Gamma</option>
+                        <option selected>ID-95383527658-V4 — Mesa de Ayuda Lenovo LATAM</option>
+                        <option>ID-95384102893 — Soporte HP Caribe</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="card mb-24">
+                    <div class="quote-header">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                            <div>
+                                <div class="qh-title">Cotizacion — Mesa de Ayuda Lenovo LATAM</div>
+                                <div class="qh-id">Costing ID: ID-95383527658-V4</div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button class="btn btn-accent btn-sm" onclick="showToast('PDF Cotizacion Cliente generado y guardado en SharePoint', 'success')"><i class="fas fa-file-pdf"></i> PDF Cliente</button>
+                                <button class="btn btn-outline btn-sm" style="color:white;border-color:rgba(255,255,255,0.3);" onclick="showToast('PDF Cotizacion Interno (CONFIDENCIAL) generado', 'info')"><i class="fas fa-lock"></i> PDF Interno</button>
+                            </div>
+                        </div>
+                        <div class="qh-meta">
+                            <div class="qh-meta-item"><div class="label">Elaborado por</div><div class="value">Gabriel Chacon</div></div>
+                            <div class="qh-meta-item"><div class="label">Fecha</div><div class="value">07 Abril 2026</div></div>
+                            <div class="qh-meta-item"><div class="label">Oportunidad SAP</div><div class="value">5587</div></div>
+                            <div class="qh-meta-item"><div class="label">Duracion</div><div class="value">36 meses + 2 transicion</div></div>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="text-sm fw-700 text-secondary mb-8" style="text-transform:uppercase;letter-spacing:1px;">Precio Cliente Final</div>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Categoria</th>
+                                    <th>Descripcion</th>
+                                    <th>Pais</th>
+                                    <th class="text-center">Cantidad</th>
+                                    <th class="text-right">Precio Total USD</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-700">1</td>
+                                    <td><span class="status-badge status-open">Labor</span></td>
+                                    <td>Soporte Remoto L1/L2</td>
+                                    <td>Chile</td>
+                                    <td class="text-center">100</td>
+                                    <td class="text-right fw-700" style="font-size:14px;">$327,606</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">2</td>
+                                    <td><span class="status-badge status-pending">Warehousing</span></td>
+                                    <td>Almacenamiento de Consumibles</td>
+                                    <td>USA</td>
+                                    <td class="text-center">1,000</td>
+                                    <td class="text-right fw-700" style="font-size:14px;">$148,200</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">3</td>
+                                    <td><span class="status-badge status-open">Labor</span></td>
+                                    <td>Field Service Technician L1</td>
+                                    <td>Colombia</td>
+                                    <td class="text-center">50</td>
+                                    <td class="text-right fw-700" style="font-size:14px;">$86,540</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr style="background: #f0f7ff;">
+                                    <td colspan="5" class="text-right fw-700" style="font-size:14px;">TOTAL (USD)</td>
+                                    <td class="text-right fw-700" style="font-size:18px; color: var(--primary);">$562,346</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <div style="margin-top:24px; padding: 20px; background: var(--surface-alt); border-radius: 8px; border: 1px solid var(--border);">
+                            <div class="text-sm fw-700 text-secondary mb-8">NETSER GROUP COMMENTS:</div>
+                            <div style="font-size:12px; color:var(--text-secondary); line-height:1.8;">
+                                Mentioned pricing is based on below assumptions:<br>
+                                &#x2022; Price in USD<br>
+                                &#x2022; Price does not include taxes or withholdings<br>
+                                &#x2022; Price does not include parts/equipment, just labor<br>
+                                &#x2022; Coverage office hours Monday to Friday 8:00 - 17:00<br>
+                                &#x2022; Aborted visits will be charged at full rate<br>
+                                &#x2022; 50% Out of Hours uplift | 100% Weekends / Public Holidays uplift<br>
+                                &#x2022; Travel expenses included in capital cities up to 20 km<br>
+                                &#x2022; Payment to Netser Computer International Inc<br>
+                                <em style="color:var(--text-tertiary);">* Prices are subjected to verification. **Additional discount available depending on volume.</em>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: PRESUPUESTO -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-presupuesto">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #4a148c, #7b1fa2);"><i class="fas fa-chart-pie"></i></div>
+                <div>
+                    <div class="sh-title">Presupuesto del Proyecto</div>
+                    <div class="sh-subtitle">Emision de presupuesto por destinatario (Budget)</div>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="card mb-24">
+                    <div class="card-header">
+                        <i class="fas fa-paper-plane text-primary-c"></i>
+                        <span class="ch-title">Seleccionar Costeo y Emitir Presupuesto</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Costing ID <span class="required">*</span></label>
+                                <select class="form-control">
+                                    <option selected>ID-95383527658-V4 — Mesa de Ayuda Lenovo LATAM</option>
+                                    <option>ID-95383429279-V1 — Mesa de Ayuda Gamma</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Destinatario</label>
+                                <div style="display:flex; gap:8px; margin-top:4px;">
+                                    <button class="btn btn-primary btn-sm" onclick="showToast('Presupuesto AM generado correctamente', 'success')"><i class="fas fa-user-tie"></i> AM</button>
+                                    <button class="btn btn-accent btn-sm" onclick="showToast('Presupuesto RM generado correctamente', 'success')"><i class="fas fa-user-shield"></i> RM</button>
+                                    <button class="btn btn-outline btn-sm" onclick="showToast('Presupuesto GRTH generado correctamente', 'info')"><i class="fas fa-users"></i> GRTH</button>
+                                    <button class="btn btn-outline btn-sm" onclick="showToast('Presupuesto GRA generado correctamente', 'info')"><i class="fas fa-building"></i> GRA</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="ch-title">Vista Previa — Budget AM</span>
+                        <span class="ch-badge"><span class="status-badge status-open">ID-95383527658-V4</span></span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-grid form-grid-3 mb-24">
+                            <div><div class="text-xs text-tertiary">Responsable</div><div class="fw-700">AM</div></div>
+                            <div><div class="text-xs text-tertiary">Proyecto</div><div class="fw-700">Mesa de Ayuda Lenovo LATAM</div></div>
+                            <div><div class="text-xs text-tertiary">Pais</div><div class="fw-700">MULTICOUNTRY</div></div>
+                            <div><div class="text-xs text-tertiary">Fecha</div><div class="fw-700">07/04/2026</div></div>
+                            <div><div class="text-xs text-tertiary">Oportunidad SAP</div><div class="fw-700 font-mono">5587</div></div>
+                            <div><div class="text-xs text-tertiary">Periodo</div><div class="fw-700">36 meses</div></div>
+                        </div>
+
+                        <div class="text-sm fw-700 text-secondary mb-8" style="text-transform:uppercase; letter-spacing:1px;">Detalle de Costos</div>
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>#</th><th>Cuenta</th><th>Detalle</th><th>Frecuencia</th><th class="text-center"># Pagos</th><th class="text-right">Valor Unit.</th><th class="text-right">Total Cost</th><th class="text-right">Total Horas</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td><td>LABOR_INTERNA</td><td>PM de Ramp UP</td><td>Mensual</td>
+                                    <td class="text-center">1</td><td class="text-right">$4,075</td><td class="text-right fw-700">$4,075</td><td class="text-right">160</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td><td>COMUNICACIONES</td><td>Licencias Service Desk</td><td>Pago_unico</td>
+                                    <td class="text-center">1</td><td class="text-right">$2,500</td><td class="text-right fw-700">$2,500</td><td class="text-right">0</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td><td>LABOR_INTERNA</td><td>Tecnicos Soporte Remoto</td><td>Mensual</td>
+                                    <td class="text-center">36</td><td class="text-right">$1,090</td><td class="text-right fw-700">$39,245</td><td class="text-right">5,760</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td><td>LABOR_INTERNA</td><td>SDM exclusivo para la cuenta</td><td>Mensual</td>
+                                    <td class="text-center">36</td><td class="text-right">$4,890</td><td class="text-right fw-700">$176,040</td><td class="text-right">5,760</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td><td>LABOR_INTERNA</td><td>PM de Ramp Down</td><td>Mensual</td>
+                                    <td class="text-center">1</td><td class="text-right">$4,075</td><td class="text-right fw-700">$4,075</td><td class="text-right">160</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="total-bar">
+                            <div class="tb-item"><div class="tb-label">Total Costo</div><div class="tb-value">$225,935</div></div>
+                            <div class="tb-item"><div class="tb-label">Total Horas</div><div class="tb-value accent">11,840</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: APROBACIONES (NEW) -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-aprobaciones">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #7c3aed, #a78bfa);"><i class="fas fa-clipboard-check"></i></div>
+                <div>
+                    <div class="sh-title">Centro de Aprobaciones</div>
+                    <div class="sh-subtitle">Flujo de gobernanza para presupuestos</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-filter"></i> Filtros</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="tabs" style="margin: 0 -32px 20px; padding: 0 32px;" id="tabs-aprobaciones">
+                    <button class="tab active" onclick="switchAprobTab(this)">Pendientes <span style="background:#fcd34d;color:#92400e;padding:1px 7px;border-radius:8px;font-size:10px;font-weight:700;margin-left:4px;">2</span></button>
+                    <button class="tab" onclick="switchAprobTab(this)">Aprobados</button>
+                    <button class="tab" onclick="switchAprobTab(this)">Rechazados</button>
+                    <button class="tab" onclick="switchAprobTab(this)">Todos</button>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar por proyecto, solicitante o ID...">
+                    </div>
+                    <select class="form-control" style="width:160px;"><option>Todos los niveles</option><option>Account Manager</option><option>Director Regional</option><option>VP Operaciones</option></select>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">5 registros</span>
+                </div>
+
+                <div class="card mb-24">
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Costing ID</th>
+                                    <th>Proyecto</th>
+                                    <th>Solicitante</th>
+                                    <th class="text-right">Monto USD</th>
+                                    <th>Nivel Requerido</th>
+                                    <th>Fecha Solicitud</th>
+                                    <th>Status</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-..658-V4</span></td>
+                                    <td class="fw-700">Lenovo LATAM</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-right fw-700">$562,346</td>
+                                    <td><span class="status-badge" style="background:#fce7f3;color:#be185d;">VP Operaciones</span></td>
+                                    <td class="text-sm text-secondary">07/04/2026</td>
+                                    <td><span class="status-badge status-draft">Pendiente</span></td>
+                                    <td>
+                                        <div style="display:flex;gap:4px;">
+                                            <button class="btn btn-success btn-sm" onclick="showToast('Presupuesto ID-..658-V4 APROBADO por VP Operaciones', 'success')"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-danger btn-sm" onclick="showToast('Presupuesto ID-..658-V4 RECHAZADO', 'warning')"><i class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-..401</span></td>
+                                    <td class="fw-700">Cisco Colombia</td>
+                                    <td>Gabriel Chacon</td>
+                                    <td class="text-right fw-700">$18,900</td>
+                                    <td><span class="status-badge status-open">Account Manager</span></td>
+                                    <td class="text-sm text-secondary">25/03/2026</td>
+                                    <td><span class="status-badge status-draft">Pendiente</span></td>
+                                    <td>
+                                        <div style="display:flex;gap:4px;">
+                                            <button class="btn btn-success btn-sm" onclick="showToast('Presupuesto ID-..401 APROBADO', 'success')"><i class="fas fa-check"></i></button>
+                                            <button class="btn btn-danger btn-sm" onclick="showToast('Presupuesto ID-..401 RECHAZADO', 'warning')"><i class="fas fa-times"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-..279-V1</span></td>
+                                    <td class="fw-700">Gamma</td>
+                                    <td>Maria Lopez</td>
+                                    <td class="text-right fw-700">$87,650</td>
+                                    <td><span class="status-badge" style="background:#dbeafe;color:#1e40af;">Director Regional</span></td>
+                                    <td class="text-sm text-secondary">01/04/2026</td>
+                                    <td><span class="status-badge status-completed">Aprobado</span></td>
+                                    <td>
+                                        <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Ver</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-..893</span></td>
+                                    <td class="fw-700">HP Caribe</td>
+                                    <td>Carlos Mendez</td>
+                                    <td class="text-right fw-700">$62,300</td>
+                                    <td><span class="status-badge" style="background:#dbeafe;color:#1e40af;">Director Regional</span></td>
+                                    <td class="text-sm text-secondary">28/03/2026</td>
+                                    <td><span class="status-badge status-completed">Aprobado</span></td>
+                                    <td>
+                                        <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Ver</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><span class="font-mono text-sm fw-700 text-primary-c">ID-..772</span></td>
+                                    <td class="fw-700">Dell Mexico</td>
+                                    <td>Carlos Mendez</td>
+                                    <td class="text-right fw-700">$33,150</td>
+                                    <td><span class="status-badge status-open">Account Manager</span></td>
+                                    <td class="text-sm text-secondary">20/03/2026</td>
+                                    <td><span class="status-badge status-completed">Aprobado</span></td>
+                                    <td>
+                                        <button class="btn btn-ghost btn-sm"><i class="fas fa-eye"></i> Ver</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Timeline / Historial -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-history text-secondary"></i>
+                        <span class="ch-title">Historial de Aprobaciones</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item approved">
+                                <div class="tl-date">07/04/2026 14:32</div>
+                                <div class="tl-title">ID-..279-V1 — Gamma aprobado por Director Regional</div>
+                                <div class="tl-desc">"Presupuesto revisado y conforme. Margen adecuado para el mercado chileno." — Roberto Mendez</div>
+                            </div>
+                            <div class="timeline-item approved">
+                                <div class="tl-date">01/04/2026 09:15</div>
+                                <div class="tl-title">ID-..893 — HP Caribe aprobado por Director Regional</div>
+                                <div class="tl-desc">"OK. Proceder con la cotizacion al cliente." — Roberto Mendez</div>
+                            </div>
+                            <div class="timeline-item approved">
+                                <div class="tl-date">28/03/2026 16:45</div>
+                                <div class="tl-title">ID-..772 — Dell Mexico aprobado por Account Manager</div>
+                                <div class="tl-desc">"Aprobado. Monto dentro de mi nivel de autorizacion." — Gabriel Chacon</div>
+                            </div>
+                            <div class="timeline-item pending">
+                                <div class="tl-date">25/03/2026 11:00</div>
+                                <div class="tl-title">ID-..401 — Cisco Colombia enviado a aprobacion</div>
+                                <div class="tl-desc">Solicitante: Gabriel Chacon. Nivel requerido: Account Manager. Pendiente de revision.</div>
+                            </div>
+                            <div class="timeline-item rejected">
+                                <div class="tl-date">15/03/2026 10:20</div>
+                                <div class="tl-title">ID-..658-V3 — Lenovo LATAM rechazado por VP Operaciones</div>
+                                <div class="tl-desc">"Margen insuficiente. Revisar costos de personal en Chile y reenviar con V4." — Ana Gutierrez</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: VISUALIZADOR -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-visualizador">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #1565c0, #42a5f5);"><i class="fas fa-chart-bar"></i></div>
+                <div>
+                    <div class="sh-title">Visualizador de Costeo</div>
+                    <div class="sh-subtitle">Resumen visual del costeo seleccionado — Tabla Resumen + Expandida</div>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="d-flex align-center gap-16 mb-24">
+                    <select class="form-control" style="width:340px;font-weight:600;">
+                        <option selected>ID-95383527658-V4 — Mesa de Ayuda Lenovo LATAM</option>
+                    </select>
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+
+                <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #fff3e0; color: #e65100;"><i class="fas fa-rocket"></i></div>
+                        <div><div class="stat-value" style="color:#e65100;">$6,575</div><div class="stat-label">Costo Ramp Up</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--info-light); color: var(--primary);"><i class="fas fa-play-circle"></i></div>
+                        <div><div class="stat-value" style="color:var(--primary);">$215,285</div><div class="stat-label">Costo Operacion</div></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: var(--danger-light); color: var(--danger);"><i class="fas fa-flag-checkered"></i></div>
+                        <div><div class="stat-value" style="color:var(--danger);">$4,075</div><div class="stat-label">Costo Ramp Down</div></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <span class="ch-title">Tabla Expandida de Costos</span>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Sub Line ID</th>
+                                    <th>Etapa</th>
+                                    <th>Categoria L1</th>
+                                    <th>Perfil</th>
+                                    <th>Cuenta</th>
+                                    <th>Pais</th>
+                                    <th>Concepto</th>
+                                    <th class="text-center">Qty</th>
+                                    <th>Unidad</th>
+                                    <th class="text-right">Costo USD</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-mono text-xs">V4-1-1</td>
+                                    <td><span class="status-badge" style="background:#fff3e0;color:#e65100;">Ramp Up</span></td>
+                                    <td>Personal</td><td>Project Manager</td><td class="font-mono text-xs">5502001</td>
+                                    <td>Chile</td><td>PM de Ramp UP</td><td class="text-center">1</td><td>Mes</td>
+                                    <td class="text-right fw-700">$4,075</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono text-xs">V4-1-2</td>
+                                    <td><span class="status-badge" style="background:#fff3e0;color:#e65100;">Ramp Up</span></td>
+                                    <td>Insumos_Op.</td><td>—</td><td class="font-mono text-xs">5101001</td>
+                                    <td>Chile</td><td>Licencias Service Desk</td><td class="text-center">100</td><td>Fee</td>
+                                    <td class="text-right fw-700">$2,500</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono text-xs">V4-1-3</td>
+                                    <td><span class="status-badge status-open">Operacion</span></td>
+                                    <td>Personal</td><td>Technician L1</td><td class="font-mono text-xs">5502001</td>
+                                    <td>Chile</td><td>Tecnicos Soporte Remoto</td><td class="text-center">36</td><td>Mes</td>
+                                    <td class="text-right fw-700">$39,245</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono text-xs">V4-1-4</td>
+                                    <td><span class="status-badge status-open">Operacion</span></td>
+                                    <td>Personal</td><td>SDM</td><td class="font-mono text-xs">5502001</td>
+                                    <td>Regional</td><td>SDM exclusivo</td><td class="text-center">36</td><td>Mes</td>
+                                    <td class="text-right fw-700">$176,040</td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono text-xs">V4-1-5</td>
+                                    <td><span class="status-badge" style="background:var(--danger-light);color:var(--danger);">Ramp Down</span></td>
+                                    <td>Personal</td><td>Project Manager</td><td class="font-mono text-xs">5502001</td>
+                                    <td>Chile</td><td>PM de Ramp Down</td><td class="text-center">1</td><td>Mes</td>
+                                    <td class="text-right fw-700">$4,075</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: TARIFAS RRHH -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-rrhh">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #00695c, #009688);"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="sh-title">Tarifas RRHH</div>
+                    <div class="sh-subtitle">Tabla de costos de personal por perfil, pais y origen — Lista SharePoint: TarifasRRHH</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-file-export"></i> Exportar</button>
+                    <button class="btn btn-success btn-sm" onclick="showModal()"><i class="fas fa-plus"></i> Nuevo Perfil</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar perfil, pais...">
+                    </div>
+                    <select class="form-control" style="width:130px;"><option>Todo Origen</option><option>Interno</option><option>Partner</option><option>Percall</option></select>
+                    <select class="form-control" style="width:130px;"><option>Todo Pais</option><option>Regional</option><option>Chile</option><option>Colombia</option><option>USA</option><option>Mexico</option></select>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">98 registros</span>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto; max-height: 500px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Recurso / Perfil</th>
+                                    <th>Origen</th>
+                                    <th>Pais</th>
+                                    <th class="text-right">Salario Base USD</th>
+                                    <th class="text-center">Factor</th>
+                                    <th class="text-right">Costo Mensual</th>
+                                    <th class="text-right">Costo Hora</th>
+                                    <th class="text-center">Hrs/Dia</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>1</td><td class="fw-700">Service Delivery Manager</td><td><span class="status-badge status-open">Interno</span></td><td>Regional</td><td class="text-right">$3,000</td><td class="text-center">1.63</td><td class="text-right fw-700">$4,890</td><td class="text-right">$30.56</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>2</td><td class="fw-700">Project Manager</td><td><span class="status-badge status-open">Interno</span></td><td>Regional</td><td class="text-right">$2,500</td><td class="text-center">1.63</td><td class="text-right fw-700">$4,075</td><td class="text-right">$25.47</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>3</td><td class="fw-700">Service Controller</td><td><span class="status-badge status-open">Interno</span></td><td>Regional</td><td class="text-right">$2,000</td><td class="text-center">1.63</td><td class="text-right fw-700">$3,260</td><td class="text-right">$20.38</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>4</td><td class="fw-700">Call Dispatcher (7x24)</td><td><span class="status-badge status-open">Interno</span></td><td>Regional</td><td class="text-right">$1,000</td><td class="text-center">1.63</td><td class="text-right fw-700">$1,630</td><td class="text-right">$10.19</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>7</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-open">Interno</span></td><td>Argentina</td><td class="text-right">$1,500</td><td class="text-center">1.63</td><td class="text-right fw-700">$2,445</td><td class="text-right">$15.28</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>10</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-open">Interno</span></td><td>Chile</td><td class="text-right">$713</td><td class="text-center">1.53</td><td class="text-right fw-700">$1,090</td><td class="text-right">$6.81</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>11</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-open">Interno</span></td><td>Colombia</td><td class="text-right">$289</td><td class="text-center">1.53</td><td class="text-right fw-700">$442</td><td class="text-right">$2.76</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>15</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-open">Interno</span></td><td>Mexico</td><td class="text-right">$1,000</td><td class="text-center">1.40</td><td class="text-right fw-700">$1,400</td><td class="text-right">$8.75</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>21</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-open">Interno</span></td><td>USA</td><td class="text-right">$4,000</td><td class="text-center">1.20</td><td class="text-right fw-700">$4,800</td><td class="text-right">$30.00</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>27</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-completed">Partner</span></td><td>Belize</td><td class="text-right">$1,200</td><td class="text-center">1.60</td><td class="text-right fw-700">$1,920</td><td class="text-right">$12.00</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>36</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-completed">Partner</span></td><td>Peru</td><td class="text-right">$514</td><td class="text-center">1.53</td><td class="text-right fw-700">$787</td><td class="text-right">$4.92</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td>37</td><td class="fw-700">Technician L1</td><td><span class="status-badge status-completed">Partner</span></td><td>Rep. Dominicana</td><td class="text-right">$1,500</td><td class="text-center">1.50</td><td class="text-right fw-700">$2,250</td><td class="text-right">$14.06</td><td class="text-center">8</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: PARTNERS (NEW) -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-partners">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #0d47a1, #1976d2);"><i class="fas fa-handshake"></i></div>
+                <div>
+                    <div class="sh-title">Catalogo de Partners</div>
+                    <div class="sh-subtitle">Empresas subcontratistas por pais y servicio</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-file-export"></i> Exportar</button>
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Formulario de nuevo Partner abierto. Completar datos y guardar en SharePoint.', 'info')"><i class="fas fa-plus"></i> Nuevo Partner</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar empresa, pais o servicio...">
+                    </div>
+                    <select class="form-control" style="width:140px;"><option>Todos los paises</option><option>Chile</option><option>Colombia</option><option>Mexico</option><option>Jamaica</option><option>Peru</option><option>USA</option></select>
+                    <select class="form-control" style="width:150px;"><option>Todos los status</option><option>Activo</option><option>Pendiente</option><option>Expirado</option></select>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">6 partners registrados</span>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Empresa</th>
+                                    <th>Pais</th>
+                                    <th>Servicios</th>
+                                    <th class="text-right">Tarifa Base USD</th>
+                                    <th>Contrato</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-700">TechServ SpA</td>
+                                    <td>Chile</td>
+                                    <td><span class="service-badge">Field Service</span><span class="service-badge">Soporte Remoto</span></td>
+                                    <td class="text-right fw-700">$1,090/mes</td>
+                                    <td><span class="status-badge status-active">Activo</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">SoluTI SAS</td>
+                                    <td>Colombia</td>
+                                    <td><span class="service-badge">Field Service</span><span class="service-badge">Warehousing</span></td>
+                                    <td class="text-right fw-700">$442/mes</td>
+                                    <td><span class="status-badge status-active">Activo</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">Grupo Tecnico MX</td>
+                                    <td>Mexico</td>
+                                    <td><span class="service-badge">Field Service</span></td>
+                                    <td class="text-right fw-700">$1,400/mes</td>
+                                    <td><span class="status-badge status-active">Activo</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">Caribbean IT Solutions</td>
+                                    <td>Jamaica</td>
+                                    <td><span class="service-badge">Field Service</span></td>
+                                    <td class="text-right fw-700">$1,500/mes</td>
+                                    <td><span class="status-badge status-draft">Pendiente</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">Andean Tech SAC</td>
+                                    <td>Peru</td>
+                                    <td><span class="service-badge">Field Service</span><span class="service-badge">Logistica</span></td>
+                                    <td class="text-right fw-700">$787/mes</td>
+                                    <td><span class="status-badge status-active">Activo</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-700">US Field Corp</td>
+                                    <td>USA</td>
+                                    <td><span class="service-badge">Field Service</span><span class="service-badge">Soporte Remoto</span></td>
+                                    <td class="text-right fw-700">$4,800/mes</td>
+                                    <td><span class="status-badge status-active">Activo</span></td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: INSUMOS (NEW) -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-insumos">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #4e342e, #795548);"><i class="fas fa-boxes-stacked"></i></div>
+                <div>
+                    <div class="sh-title">Catalogo de Insumos</div>
+                    <div class="sh-subtitle">Materiales, herramientas y licencias para proyectos</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-file-export"></i> Exportar</button>
+                    <button class="btn btn-primary btn-sm" onclick="showToast('Formulario de nuevo insumo abierto.', 'info')"><i class="fas fa-plus"></i> Nuevo Insumo</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="tabs" style="margin: 0 -32px 20px; padding: 0 32px;" id="tabs-insumos">
+                    <button class="tab active" onclick="switchInsumoTab(this)">Equipamiento</button>
+                    <button class="tab" onclick="switchInsumoTab(this)">Licencias</button>
+                    <button class="tab" onclick="switchInsumoTab(this)">Consumibles</button>
+                    <button class="tab" onclick="switchInsumoTab(this)">Herramientas</button>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Buscar por codigo, descripcion o proveedor...">
+                    </div>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">8 insumos registrados</span>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Codigo</th>
+                                    <th>Descripcion</th>
+                                    <th>Categoria</th>
+                                    <th>Unidad de Medida</th>
+                                    <th class="text-right">Costo Unit. USD</th>
+                                    <th>Proveedor</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-001</td>
+                                    <td class="fw-700">Laptop Lenovo ThinkPad T14</td>
+                                    <td><span class="status-badge status-open">Equipamiento</span></td>
+                                    <td>Unidad</td>
+                                    <td class="text-right fw-700">$1,200</td>
+                                    <td>Lenovo Direct</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-002</td>
+                                    <td class="fw-700">Monitor Dell 24"</td>
+                                    <td><span class="status-badge status-open">Equipamiento</span></td>
+                                    <td>Unidad</td>
+                                    <td class="text-right fw-700">$350</td>
+                                    <td>Dell</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-003</td>
+                                    <td class="fw-700">Licencia ServiceDesk Plus</td>
+                                    <td><span class="status-badge status-pending">Licencias</span></td>
+                                    <td>Mensual</td>
+                                    <td class="text-right fw-700">$25</td>
+                                    <td>ManageEngine</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-004</td>
+                                    <td class="fw-700">Licencia Teams Phone</td>
+                                    <td><span class="status-badge status-pending">Licencias</span></td>
+                                    <td>Mensual</td>
+                                    <td class="text-right fw-700">$8</td>
+                                    <td>Microsoft</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-005</td>
+                                    <td class="fw-700">Kit herramientas tecnico</td>
+                                    <td><span class="status-badge" style="background:#e8f5e9;color:#2e7d32;">Herramientas</span></td>
+                                    <td>Kit</td>
+                                    <td class="text-right fw-700">$180</td>
+                                    <td>Varios</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-006</td>
+                                    <td class="fw-700">Consumibles impresora</td>
+                                    <td><span class="status-badge status-draft">Consumibles</span></td>
+                                    <td>Lote</td>
+                                    <td class="text-right fw-700">$95</td>
+                                    <td>HP</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-007</td>
+                                    <td class="fw-700">Cable Cat6 (caja 305m)</td>
+                                    <td><span class="status-badge status-draft">Consumibles</span></td>
+                                    <td>Caja</td>
+                                    <td class="text-right fw-700">$120</td>
+                                    <td>Panduit</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                                <tr>
+                                    <td class="font-mono fw-700 text-primary-c">INS-008</td>
+                                    <td class="fw-700">Licencia VPN Site-to-Site</td>
+                                    <td><span class="status-badge status-pending">Licencias</span></td>
+                                    <td>Anual</td>
+                                    <td class="text-right fw-700">$2,400</td>
+                                    <td>Fortinet</td>
+                                    <td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: CATALOGOS -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-catalogos">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #e65100, #ff9800);"><i class="fas fa-list-alt"></i></div>
+                <div>
+                    <div class="sh-title">Catalogos</div>
+                    <div class="sh-subtitle">Administracion de catalogos del motor de costeo — Listas SharePoint</div>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="tabs" style="margin: 0 -32px 20px; padding: 0 32px;">
+                    <button class="tab active">Paises</button>
+                    <button class="tab">Categorias L1</button>
+                    <button class="tab">Sub-Categorias</button>
+                    <button class="tab">Cuentas Contables</button>
+                    <button class="tab">Tipos de Recurso</button>
+                    <button class="tab">Departamentos</button>
+                </div>
+
+                <div class="filters-bar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" placeholder="Buscar pais..."></div>
+                    <span class="text-sm text-secondary" style="margin-left:auto;">40+ paises registrados</span>
+                    <button class="btn btn-success btn-sm"><i class="fas fa-plus"></i> Agregar</button>
+                </div>
+
+                <div class="card">
+                    <div style="overflow-x:auto; max-height:400px; overflow-y:auto;">
+                        <table class="data-table">
+                            <thead><tr><th>Pais</th><th>Region</th><th>Seleccionable</th><th>Perfiles Disponibles</th><th></th></tr></thead>
+                            <tbody>
+                                <tr><td class="fw-700">Argentina</td><td>LATAM Sur</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Chile</td><td>LATAM Sur</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1, L2, L3</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Colombia</td><td>LATAM Norte</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1, L2, L3</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Costa Rica</td><td>Centroamerica</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Ecuador</td><td>LATAM Norte</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">El Salvador</td><td>Centroamerica</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Jamaica</td><td>Caribe</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1 (Partner)</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Mexico</td><td>LATAM Norte</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Panama</td><td>Centroamerica</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Peru</td><td>LATAM Sur</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1, L2 (Partner)</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Puerto Rico</td><td>Caribe</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">Spain</td><td>Europa</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                                <tr><td class="fw-700">USA</td><td>Norteamerica</td><td><span class="status-badge status-completed">Si</span></td><td>Technician L1</td><td><button class="btn btn-ghost btn-sm"><i class="fas fa-edit"></i></button></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: POLITICAS (NEW) -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-politicas">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #1b5e20, #43a047);"><i class="fas fa-shield-halved"></i></div>
+                <div>
+                    <div class="sh-title">Politicas y Reglas de Negocio</div>
+                    <div class="sh-subtitle">Parametros configurables que el sistema aplica automaticamente</div>
+                </div>
+                <div class="sh-actions">
+                    <button class="btn btn-outline btn-sm"><i class="fas fa-sync-alt"></i> Actualizar</button>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="policy-grid">
+                    <!-- Card 1: Margen Minimo -->
+                    <div class="policy-card" style="border-left-color: var(--success);">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: var(--success-light); color: var(--success);"><i class="fas fa-percentage"></i></div>
+                            <div class="pc-title">Margen Minimo</div>
+                        </div>
+                        <div class="pc-value" style="color: var(--success);">20%</div>
+                        <div class="pc-desc">Todo presupuesto debe tener margen >= 20%. Si el margen calculado es menor, el sistema muestra alerta y bloquea envio a aprobacion.</div>
+                    </div>
+
+                    <!-- Card 2: Limites de Aprobacion -->
+                    <div class="policy-card" style="border-left-color: var(--info);">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: var(--info-light); color: var(--info);"><i class="fas fa-layer-group"></i></div>
+                            <div class="pc-title">Limites de Aprobacion</div>
+                        </div>
+                        <div class="pc-desc" style="line-height:2;">
+                            <strong>Tier 1:</strong> &lt; $50K &rarr; Account Manager<br>
+                            <strong>Tier 2:</strong> $50K - $200K &rarr; Director Regional<br>
+                            <strong>Tier 3:</strong> &gt; $200K &rarr; VP Operaciones
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Periodo Maximo -->
+                    <div class="policy-card" style="border-left-color: var(--warning);">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: var(--warning-light); color: #92400e;"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="pc-title">Periodo Maximo Proyecto</div>
+                        </div>
+                        <div class="pc-value" style="color: #d97706;">36 + 9 + 3</div>
+                        <div class="pc-desc">36 meses de operacion + 9 meses Ramp Up + 3 meses Ramp Down. Se valida en el formulario de variables macroeconomicas.</div>
+                    </div>
+
+                    <!-- Card 4: Overhead Estandar -->
+                    <div class="policy-card" style="border-left-color: var(--accent);">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: #e0f7fa; color: var(--accent-dark);"><i class="fas fa-sliders-h"></i></div>
+                            <div class="pc-title">Overhead Estandar</div>
+                        </div>
+                        <div class="pc-desc" style="line-height:2;">
+                            <strong>Imprevisto:</strong> 5%<br>
+                            <strong>Overhead:</strong> 5%<br>
+                            <strong>Costo Oportunidad:</strong> 5%<br>
+                            <em class="text-tertiary text-xs">Modificables por usuario con rol Administrador</em>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Moneda -->
+                    <div class="policy-card" style="border-left-color: #7c3aed;">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: #f3e8ff; color: #7c3aed;"><i class="fas fa-dollar-sign"></i></div>
+                            <div class="pc-title">Moneda</div>
+                        </div>
+                        <div class="pc-value" style="color: #7c3aed;">USD</div>
+                        <div class="pc-desc">Moneda base: USD. Conversiones disponibles: EUR, CLP, COP, MXN, AUD, CAD. Tipo de cambio se actualiza manualmente.</div>
+                    </div>
+
+                    <!-- Card 6: Versionado -->
+                    <div class="policy-card" style="border-left-color: var(--danger);">
+                        <div class="pc-header">
+                            <div class="pc-icon" style="background: var(--danger-light); color: var(--danger);"><i class="fas fa-code-branch"></i></div>
+                            <div class="pc-title">Versionado</div>
+                        </div>
+                        <div class="pc-value" style="color: var(--danger);">V1, V2, V3...</div>
+                        <div class="pc-desc">Cada modificacion a un costeo Completed genera nueva version automatica. Versiones anteriores quedan en solo lectura.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SCREEN: CONFIGURACION -->
+        <!-- ============================================================ -->
+        <div class="screen" id="screen-config">
+            <div class="screen-header">
+                <div class="sh-icon" style="background: linear-gradient(135deg, #37474f, #78909c);"><i class="fas fa-cog"></i></div>
+                <div>
+                    <div class="sh-title">Configuracion</div>
+                    <div class="sh-subtitle">Parametros globales, listas SharePoint y conexiones</div>
+                </div>
+            </div>
+
+            <div class="screen-body">
+                <div class="detail-split" style="gap:20px;">
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-database text-primary-c"></i> <span class="ch-title">Listas SharePoint Conectadas</span></div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead><tr><th>Lista</th><th>Sitio</th><th>Items</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="fw-700">Costeos</td><td class="text-sm">GovernanceLab</td><td>20</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">CosteoItems</td><td class="text-sm">GovernanceLab</td><td>45</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">CostoDetalle</td><td class="text-sm">GovernanceLab</td><td>180</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">TarifasRRHH</td><td class="text-sm">GovernanceLab</td><td>98</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">CatalogoPaises</td><td class="text-sm">GovernanceLab</td><td>42</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">CatalogoCategorias</td><td class="text-sm">GovernanceLab</td><td>28</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">Partners</td><td class="text-sm">GovernanceLab</td><td>6</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">Insumos</td><td class="text-sm">GovernanceLab</td><td>8</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                    <tr><td class="fw-700">Aprobaciones</td><td class="text-sm">GovernanceLab</td><td>12</td><td><span class="pulse-dot"></span> <span class="text-sm text-success">Conectada</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-bolt text-accent"></i> <span class="ch-title">Flujos Power Automate</span></div>
+                        <div class="card-body">
+                            <table class="data-table">
+                                <thead><tr><th>Flow</th><th>Tipo</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Generar Costing ID</td><td class="text-xs">Automated</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Calcular Costos</td><td class="text-xs">Instant</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Generar PDF Cotizacion</td><td class="text-xs">Instant</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Emitir Presupuesto</td><td class="text-xs">Instant</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Versionar Costeo</td><td class="text-xs">Instant</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Enviar a Aprobacion</td><td class="text-xs">Instant</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                    <tr><td class="fw-700 text-sm">[Roraima] Notificar Aprobador</td><td class="text-xs">Automated</td><td><span class="status-badge status-completed">Activo</span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main -->
+</div><!-- /app-container -->
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modal-overlay" onclick="hideModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3><i class="fas fa-user-plus" style="color:var(--accent);margin-right:8px;"></i> Nuevo Perfil RRHH</h3>
+            <button class="close-btn" onclick="hideModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group"><label class="form-label">Recurso / Perfil <span class="required">*</span></label><input class="form-control" placeholder="Ej: Technician L1"></div>
+                <div class="form-group"><label class="form-label">Origen <span class="required">*</span></label><select class="form-control"><option>Interno</option><option>Partner</option><option>Percall - Capital</option><option>Percall - Interior</option></select></div>
+                <div class="form-group"><label class="form-label">Pais <span class="required">*</span></label><select class="form-control"><option>Chile</option><option>Colombia</option><option>Mexico</option><option>USA</option><option>Argentina</option></select></div>
+                <div class="form-group"><label class="form-label">Salario Base USD <span class="required">*</span></label><input class="form-control" type="number" placeholder="0"></div>
+                <div class="form-group"><label class="form-label">Factor de Carga <span class="required">*</span></label><input class="form-control" value="1.53"></div>
+                <div class="form-group"><label class="form-label">Horas Laborables/Dia</label><input class="form-control" value="8" disabled></div>
+            </div>
+            <div style="margin-top:16px; padding: 12px 16px; background: var(--info-light); border-radius: 6px;">
+                <span class="text-sm" style="color:var(--info);"><i class="fas fa-info-circle"></i> El Costo Mensual y Costo Hora se calculan automaticamente: <strong>Salario x Factor = Costo Mensual</strong></span>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-outline" onclick="hideModal()">Cancelar</button>
+            <button class="btn btn-success" onclick="hideModal(); showToast('Perfil creado exitosamente en SharePoint', 'success')"><i class="fas fa-save"></i> Guardar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast toast-success" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toast-msg">Accion completada</span>
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// Navigation
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    document.getElementById('screen-' + id).classList.add('active');
+
+    const navMap = {
+        'dashboard': 0, 'costeos': 1, 'nuevo': 2,
+        'cotizacion': 3, 'presupuesto': 4, 'aprobaciones': 5, 'visualizador': 6,
+        'rrhh': 7, 'partners': 8, 'insumos': 9, 'catalogos': 10, 'politicas': 11, 'config': 12
+    };
+
+    const items = document.querySelectorAll('.nav-item');
+    if (navMap[id] !== undefined && items[navMap[id]]) {
+        items[navMap[id]].classList.add('active');
+    }
+}
+
+// Wizard — 6 steps
+let currentStep = 1;
+const totalSteps = 5;
+
+function wizardNext() {
+    if (currentStep < totalSteps) {
+        document.getElementById('ws-' + currentStep).classList.remove('active');
+        document.getElementById('ws-' + currentStep).classList.add('completed');
+        document.getElementById('wp-' + currentStep).classList.remove('active');
+        currentStep++;
+        document.getElementById('ws-' + currentStep).classList.add('active');
+        document.getElementById('wp-' + currentStep).classList.add('active');
+        document.getElementById('wizard-current').textContent = currentStep;
+        document.getElementById('btn-prev').style.visibility = 'visible';
+
+        if (currentStep === totalSteps) {
+            document.getElementById('btn-next').innerHTML = '<i class="fas fa-save"></i> Guardar Costeo';
+            document.getElementById('btn-next').classList.remove('btn-primary');
+            document.getElementById('btn-next').classList.add('btn-success');
+            document.getElementById('btn-next').onclick = function() {
+                showToast('Costeo ID-95383527658-V5 guardado en SharePoint exitosamente', 'success');
+                setTimeout(() => showScreen('costeos'), 1500);
+            };
+        } else {
+            document.getElementById('btn-next').innerHTML = 'Siguiente <i class="fas fa-arrow-right"></i>';
+            document.getElementById('btn-next').classList.remove('btn-success');
+            document.getElementById('btn-next').classList.add('btn-primary');
+            document.getElementById('btn-next').onclick = wizardNext;
+        }
+    }
+}
+
+function wizardPrev() {
+    if (currentStep > 1) {
+        document.getElementById('ws-' + currentStep).classList.remove('active');
+        document.getElementById('wp-' + currentStep).classList.remove('active');
+        currentStep--;
+        document.getElementById('ws-' + currentStep).classList.remove('completed');
+        document.getElementById('ws-' + currentStep).classList.add('active');
+        document.getElementById('wp-' + currentStep).classList.add('active');
+        document.getElementById('wizard-current').textContent = currentStep;
+
+        if (currentStep === 1) {
+            document.getElementById('btn-prev').style.visibility = 'hidden';
+        }
+
+        document.getElementById('btn-next').innerHTML = 'Siguiente <i class="fas fa-arrow-right"></i>';
+        document.getElementById('btn-next').classList.remove('btn-success');
+        document.getElementById('btn-next').classList.add('btn-primary');
+        document.getElementById('btn-next').onclick = wizardNext;
+    }
+}
+
+function wizardGoTo(step) {
+    // Reset all steps
+    for (let i = 1; i <= totalSteps; i++) {
+        document.getElementById('ws-' + i).classList.remove('active', 'completed');
+        document.getElementById('wp-' + i).classList.remove('active');
+    }
+    // Set steps before target as completed
+    for (let i = 1; i < step; i++) {
+        document.getElementById('ws-' + i).classList.add('completed');
+    }
+    // Set target as active
+    document.getElementById('ws-' + step).classList.add('active');
+    document.getElementById('wp-' + step).classList.add('active');
+    currentStep = step;
+    document.getElementById('wizard-current').textContent = currentStep;
+    document.getElementById('btn-prev').style.visibility = step === 1 ? 'hidden' : 'visible';
+    document.getElementById('btn-next').innerHTML = 'Siguiente <i class="fas fa-arrow-right"></i>';
+    document.getElementById('btn-next').classList.remove('btn-success');
+    document.getElementById('btn-next').classList.add('btn-primary');
+    document.getElementById('btn-next').onclick = wizardNext;
+}
+
+// Toast
+function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toast-msg');
+    toastMsg.textContent = msg;
+    toast.className = 'toast toast-' + (type || 'success') + ' show';
+    toast.style.animation = 'slideIn 0.3s ease';
+    setTimeout(() => {
+        toast.style.animation = 'slideOut 0.3s ease forwards';
+        setTimeout(() => { toast.classList.remove('show'); }, 300);
+    }, 3000);
+}
+
+// Modal
+function showModal() { document.getElementById('modal-overlay').classList.add('show'); }
+function hideModal() { document.getElementById('modal-overlay').classList.remove('show'); }
+
+// Tab clicks (generic)
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+        this.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+    });
+});
+
+// Specific tab switch helpers (for screens with functional tab content)
+function switchAprobTab(el) {
+    el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+
+function switchInsumoTab(el) {
+    el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+}
+</script>
+
+</body>
+</html>
